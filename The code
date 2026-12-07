@@ -1,0 +1,27 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+#creating a df of the dataset
+df = pd.read_csv("playstation_hintaennuste_data.csv")
+
+#Dividing the dataset for training, valuation and testing the model
+df = df.sample(frac=1, random_state=42).reset_index(drop=True)
+training_set = df.head(240)
+testing_set = df.iloc[240 : 300]
+
+#Feature & Labels for the training data
+training_labels = training_set["price_eur"]
+training_features = training_set.drop("price_eur", axis=1)
+
+#Now it's time to train the model
+model = LinearRegression()
+model.fit(training_features, training_labels)
+model.score(training_features, training_labels) # -> 98%
+
+#Now to test it with the testing_set
+testing_labels = testing_set["price_eur"]
+testing_features = testing_set.drop("price_eur", axis=1)
+predicted_labels = model.predict(testing_features)
+MSE = mean_squared_error(testing_labels, predicted_labels)
+print(MSE)
